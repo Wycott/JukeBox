@@ -473,7 +473,7 @@ public class JukeboxEngine(
             return;
         }
 
-        ConsoleEngine.WriteALine($"{favourites.Count} favourites:");
+        ConsoleEngine.WriteALine($"{favourites.Count} of {Favourites.MaxFavourites} favourites:");
         ConsoleEngine.WriteALine();
 
         var displayed = 0;
