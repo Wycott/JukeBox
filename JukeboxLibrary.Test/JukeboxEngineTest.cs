@@ -615,6 +615,28 @@ public class JukeboxEngineFavouritesTest
     }
 
     [Fact]
+    public void Start_WithL_ShowsCountAndLimitInHeader()
+    {
+        var consoleMock = new Mock<IConsoleEngine>();
+        var favouritesMock = new Mock<IFavourites>();
+
+        favouritesMock.Setup(x => x.GetTopFavourites()).Returns(new List<FavouriteEntry>
+        {
+            new(@"C:\Music\song1.mp3", 5),
+            new(@"C:\Music\song2.mp3", 3)
+        });
+        favouritesMock.Setup(x => x.MaxFavourites).Returns(250);
+
+        var callCount = 0;
+        consoleMock.Setup(x => x.ReadLine()).Returns(() => callCount++ == 0 ? ":l" : ":q");
+
+        var engine = CreateEngine(console: consoleMock, favourites: favouritesMock);
+        engine.Start();
+
+        consoleMock.Verify(x => x.WriteALine("2 of 250 favourites:"), Times.Once);
+    }
+
+    [Fact]
     public void Start_WithL_WhenNoFavourites_ShowsError()
     {
         var displayMock = new Mock<IDisplay>();

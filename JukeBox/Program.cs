@@ -20,7 +20,7 @@ internal static class Program
 
         var songSourcePaths = configuration.GetSection("SongSources").Get<List<string>>() ?? [];
 
-        var maxFavourites = configuration.GetValue("Favourites:MaxStored", 100);
+        var maxFavourites = configuration.GetValue("Favourites:MaxStored", 250);
         var favouritesPageSize = configuration.GetValue("Favourites:PageSize", 20);
         var interSongDelaySeconds = configuration.GetValue("Favourites:InterSongDelay", 3.0);
         var interSongDelay = TimeSpan.FromSeconds(Math.Max(0, interSongDelaySeconds));

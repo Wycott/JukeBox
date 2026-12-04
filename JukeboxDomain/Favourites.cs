@@ -10,7 +10,7 @@ public class Favourites : IFavourites
     private readonly HashSet<string> pickedThisCycle = [];
     private string? lastPicked;
 
-    public Favourites(string filePath, int maxFavourites = 100)
+    public Favourites(string filePath, int maxFavourites = 250)
     {
         this.filePath = filePath;
         MaxFavourites = maxFavourites;
