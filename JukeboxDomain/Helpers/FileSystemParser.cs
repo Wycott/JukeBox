@@ -2,7 +2,7 @@
 
 namespace JukeboxDomain.Helpers;
 
-public class FileSystemParser(IBanList banList) : IFileSystemParser
+public class FileSystemParser(IBanList banList, IExcludedAlbums excludedAlbums) : IFileSystemParser
 {
     public IReadOnlyList<ISong> ParseFileSystem(ISongSources mediaDrives, string huntString)
     {
@@ -17,7 +17,7 @@ public class FileSystemParser(IBanList banList) : IFileSystemParser
         {
             foreach (var possibleSongFile in SongFiles.Find(drive, huntString))
             {
-                if (banList.IsBanned(possibleSongFile))
+                if (banList.IsBanned(possibleSongFile) || excludedAlbums.IsExcluded(possibleSongFile))
                 {
                     continue;
                 }

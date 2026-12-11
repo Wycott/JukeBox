@@ -28,6 +28,7 @@ internal static class Program
         var leadIn = TimeSpan.FromSeconds(Math.Max(0, leadInSeconds));
         var favouritesPath = Path.Combine(AppContext.BaseDirectory, "favourites.json");
         var bannedPath = Path.Combine(AppContext.BaseDirectory, "banned.json");
+        var excludedAlbumsPath = Path.Combine(AppContext.BaseDirectory, "excluded-albums.json");
 
         using var serviceProvider = new ServiceCollection()
             .AddSingleton<IConsoleEngine, ConsoleEngine>()
@@ -35,6 +36,7 @@ internal static class Program
             .AddSingleton<IFileSystemParser, FileSystemParser>()
             .AddSingleton<IFavourites>(new Favourites(favouritesPath, maxFavourites))
             .AddSingleton<IBanList>(new BanList(bannedPath))
+            .AddSingleton<IExcludedAlbums>(new ExcludedAlbums(excludedAlbumsPath))
             .AddSingleton<IJukeboxEngine>(sp => new JukeboxEngine(
                 sp.GetRequiredService<ISongSources>(),
                 sp.GetRequiredService<ISongList>(),
@@ -43,9 +45,10 @@ internal static class Program
                 sp.GetRequiredService<IConsoleEngine>(),
                 sp.GetRequiredService<IFavourites>(),
                 sp.GetRequiredService<IBanList>(),
+                sp.GetRequiredService<IExcludedAlbums>(),
                 favouritesPageSize,
                 interSongDelay))
-            .AddSingleton<ISongSources>(sp => new SongSources(sp.GetRequiredService<IDisplay>(), songSourcePaths))
+            .AddSingleton<ISongSources>(sp => new SongSources(sp.GetRequiredService<IDisplay>(), songSourcePaths, sp.GetRequiredService<IExcludedAlbums>()))
             .AddSingleton<ISongList, SongList>()
             .AddSingleton<ISongPlayer>(sp => new SongPlayer(sp.GetRequiredService<IDisplay>(), leadIn))
             .BuildServiceProvider();

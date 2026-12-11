@@ -11,6 +11,7 @@ public class JukeboxEngine(
     IConsoleEngine consoleEngine,
     IFavourites favourites,
     IBanList banList,
+    IExcludedAlbums excludedAlbums,
     int favouritesPageSize = 20,
     TimeSpan interSongDelay = default)
     : IJukeboxEngine
@@ -22,6 +23,7 @@ public class JukeboxEngine(
     private IDisplay DisplayEngine { get; } = displayEngine;
     private IFavourites Favourites { get; } = favourites;
     private IBanList BanList { get; } = banList;
+    private IExcludedAlbums ExcludedAlbums { get; } = excludedAlbums;
 
     private string lastPattern = string.Empty;
     private bool lastRequestWasRandom;
@@ -276,6 +278,13 @@ public class JukeboxEngine(
                 continue;
             }
 
+            if (response == SongResponse.ExcludeAlbum)
+            {
+                ExcludeAlbumOf(song.FullPath);
+
+                continue;
+            }
+
             if (response != SongResponse.Yes)
             {
                 continue;
@@ -352,6 +361,9 @@ public class JukeboxEngine(
             case ":e":
                 ListBannedSongs();
                 return JukeboxStateType.RequestSong;
+            case ":x":
+                ExcludeCurrentAlbum();
+                return JukeboxStateType.RequestSong;
             case ":s":
                 inFavouritesMode = false;
                 lastRequestWasRandom = true;
@@ -375,7 +387,7 @@ public class JukeboxEngine(
 
     private JukeboxStateType FindRandomSong()
     {
-        // Every song, shuffled, then offered one at a time with the usual y/n/b prompt,
+        // Every song, shuffled, then offered one at a time with the usual y/n/b/x prompt,
         // so "n" moves on to another random song.
         SongList.BuildShuffled(SongSources);
 
@@ -417,9 +429,10 @@ public class JukeboxEngine(
 
     private JukeboxStateType PlayRandomFavourite(out string selectedSong)
     {
-        // Banned or banned-like picks are skipped and another is drawn, so one unlucky pick
-        // doesn't end favourites mode. Give up after one full pass.
-        var attempts = Math.Max(Favourites.Count, 1);
+        // Banned, banned-like or excluded picks are skipped and another is drawn, so one unlucky
+        // pick doesn't end favourites mode. Picking can start part way through a cycle, so it can
+        // take up to two passes to see every favourite.
+        var attempts = Math.Max(Favourites.Count * 2, 1);
 
         for (var i = 0; i < attempts; i++)
         {
@@ -434,7 +447,7 @@ public class JukeboxEngine(
                 return JukeboxStateType.RequestSong;
             }
 
-            if (BanList.IsBanned(favourite.FullPath))
+            if (BanList.IsBanned(favourite.FullPath) || ExcludedAlbums.IsExcluded(favourite.FullPath))
             {
                 continue;
             }
@@ -455,7 +468,7 @@ public class JukeboxEngine(
             return JukeboxStateType.PlaySong;
         }
 
-        DisplayEngine.WriteError("No playable favourites (the rest are banned)");
+        DisplayEngine.WriteError("No playable favourites (the rest are banned or excluded)");
         inFavouritesMode = false;
         selectedSong = string.Empty;
 
@@ -551,6 +564,50 @@ public class JukeboxEngine(
         DisplayEngine.WriteYellowText($"Banned: {fileName}");
     }
 
+    private void ExcludeCurrentAlbum()
+    {
+        if (string.IsNullOrEmpty(lastPlayedSong))
+        {
+            DisplayEngine.WriteError("No song has been played yet");
+
+            return;
+        }
+
+        ExcludeAlbumOf(lastPlayedSong);
+    }
+
+    private void ExcludeAlbumOf(string song)
+    {
+        var album = ExcludedAlbums.ExcludeAlbumOf(song);
+
+        if (album == null)
+        {
+            DisplayEngine.WriteError("Album is already excluded");
+
+            return;
+        }
+
+        DisplayEngine.WriteYellowText($"Excluded album from the next restart: {album}");
+    }
+
+    private void ShowExcludedCounts()
+    {
+        var albumCount = ExcludedAlbums.AlbumCount;
+        var songCount = ExcludedAlbums.SongCount;
+        var albums = albumCount == 1 ? "album" : "albums";
+        var songs = songCount == 1 ? "song" : "songs";
+
+        DisplayEngine.WriteYellowText($"Excluded: {albumCount} {albums} ({songCount} {songs})");
+    }
+
+    private void ShowAvailableCount()
+    {
+        var songCount = SongSources.AvailableSongCount;
+        var songs = songCount == 1 ? "song" : "songs";
+
+        DisplayEngine.WriteYellowText($"Available: {songCount} {songs}");
+    }
+
     private void ListBannedSongs()
     {
         var banned = BanList.GetBannedSongs();
@@ -577,6 +634,8 @@ public class JukeboxEngine(
     {
         DisplayEngine.FlowerBox();
         SongSources.DisplaySongCounts();
+        ShowExcludedCounts();
+        ShowAvailableCount();
         ShowHelp();
 
         return JukeboxStateType.RequestSong;
@@ -596,7 +655,8 @@ public class JukeboxEngine(
         ConsoleEngine.WriteALine("  :r  - Remove current song from favourites");
         ConsoleEngine.WriteALine("  :t  - Trim favourites (removes those with the fewest plays)");
         ConsoleEngine.WriteALine("  :b  - Ban current song (exclude from future suggestions)");
-        ConsoleEngine.WriteALine("  :e  - Show banned (excluded) songs");
+        ConsoleEngine.WriteALine("  :e  - Show banned songs");
+        ConsoleEngine.WriteALine("  :x  - Exclude current song's album (takes effect after a restart)");
         ConsoleEngine.WriteALine("  :l  - List favourites");
         ConsoleEngine.WriteALine("  :?  - Show this help");
         ConsoleEngine.WriteALine("  :q  - Quit");

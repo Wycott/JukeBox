@@ -5,5 +5,6 @@ public enum SongResponse
     Yes,
     No,
     Cancel,
-    Ban
+    Ban,
+    ExcludeAlbum
 }
