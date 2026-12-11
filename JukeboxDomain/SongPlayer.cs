@@ -1,11 +1,12 @@
 using JukeboxInterfaces;
 using System.Runtime.Versioning;
+using JukeboxDomain.Helpers;
 using NAudio.Wave;
 
 namespace JukeboxDomain;
 
 [SupportedOSPlatform("windows")]
-public class SongPlayer(IDisplay displayEngine) : ISongPlayer
+public class SongPlayer(IDisplay displayEngine, TimeSpan leadIn = default) : ISongPlayer
 {
     private AudioFileReader? FileReader { get; set; }
     private WaveOut? Player { get; set; }
@@ -22,7 +23,10 @@ public class SongPlayer(IDisplay displayEngine) : ISongPlayer
             FileReader = new AudioFileReader(filename);
             Player = new WaveOut();
             Player.PlaybackStopped += OnPlaybackStopped;
-            Player.Init(FileReader);
+            
+            // Audio devices that sleep when idle (Bluetooth, USB, HDMI) lose whatever is sent
+            // while they wake up, so let them lose silence rather than the start of the song.
+            Player.Init(LeadInSilence.AddTo(FileReader, leadIn));
             Player.Play();
 
             return true;

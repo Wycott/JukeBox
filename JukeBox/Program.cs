@@ -24,6 +24,8 @@ internal static class Program
         var favouritesPageSize = configuration.GetValue("Favourites:PageSize", 20);
         var interSongDelaySeconds = configuration.GetValue("Favourites:InterSongDelay", 3.0);
         var interSongDelay = TimeSpan.FromSeconds(Math.Max(0, interSongDelaySeconds));
+        var leadInSeconds = configuration.GetValue("Playback:LeadInSilence", 1.0);
+        var leadIn = TimeSpan.FromSeconds(Math.Max(0, leadInSeconds));
         var favouritesPath = Path.Combine(AppContext.BaseDirectory, "favourites.json");
         var bannedPath = Path.Combine(AppContext.BaseDirectory, "banned.json");
 
@@ -45,7 +47,7 @@ internal static class Program
                 interSongDelay))
             .AddSingleton<ISongSources>(sp => new SongSources(sp.GetRequiredService<IDisplay>(), songSourcePaths))
             .AddSingleton<ISongList, SongList>()
-            .AddSingleton<ISongPlayer, SongPlayer>()
+            .AddSingleton<ISongPlayer>(sp => new SongPlayer(sp.GetRequiredService<IDisplay>(), leadIn))
             .BuildServiceProvider();
 
         var engine = serviceProvider.GetRequiredService<IJukeboxEngine>();
