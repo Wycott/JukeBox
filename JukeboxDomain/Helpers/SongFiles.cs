@@ -17,7 +17,7 @@ public static class SongFiles
     {
         foreach (var directory in GetDirectoriesOrEmpty(source))
         {
-            foreach (var file in GetFilesOrEmpty(directory, searchPattern))
+            foreach (var file in GetFilesOrEmpty(directory, searchPattern, SearchOption.AllDirectories))
             {
                 if (IsAudioFile(file))
                 {
@@ -25,6 +25,12 @@ public static class SongFiles
                 }
             }
         }
+    }
+
+    // Counts the audio files directly in folder, ignoring its subfolders.
+    public static int CountInFolder(string folder)
+    {
+        return GetFilesOrEmpty(folder, "*", SearchOption.TopDirectoryOnly).Count(IsAudioFile);
     }
 
     private static string[] GetDirectoriesOrEmpty(string path)
@@ -39,11 +45,11 @@ public static class SongFiles
         }
     }
 
-    private static string[] GetFilesOrEmpty(string directory, string searchPattern)
+    private static string[] GetFilesOrEmpty(string directory, string searchPattern, SearchOption searchOption)
     {
         try
         {
-            return Directory.GetFiles(directory, searchPattern, SearchOption.AllDirectories);
+            return Directory.GetFiles(directory, searchPattern, searchOption);
         }
         catch (Exception ex) when (ex is UnauthorizedAccessException or IOException)
         {

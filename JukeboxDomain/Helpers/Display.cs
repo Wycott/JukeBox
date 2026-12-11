@@ -39,7 +39,7 @@ public class Display(IConsoleEngine consoleEngine) : IDisplay
     {
         Write("Found: ");
         WriteYellowText(candidate);
-        Write("Play y/n/b? ");
+        Write("Play y/n/b/x? ");
         
         var consoleInput = ConsoleEngine.ReadAKey();
 
@@ -55,6 +55,7 @@ public class Display(IConsoleEngine consoleEngine) : IDisplay
             ConsoleKey.Y => SongResponse.Yes,
             ConsoleKey.N => SongResponse.No,
             ConsoleKey.B => SongResponse.Ban,
+            ConsoleKey.X => SongResponse.ExcludeAlbum,
             _ => SongResponse.Cancel
         };
     }

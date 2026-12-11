@@ -33,7 +33,7 @@ public class FileSystemParserTest : IDisposable
         File.WriteAllText(Path.Combine(artistDir, "test_song.mp3"), "");
         File.WriteAllText(Path.Combine(artistDir, "other.txt"), "");
 
-        var parser = new FileSystemParser(new Mock<IBanList>().Object);
+        var parser = new FileSystemParser(new Mock<IBanList>().Object, new Mock<IExcludedAlbums>().Object);
         var songSourcesMock = new Mock<ISongSources>();
         songSourcesMock.Setup(x => x.Sources).Returns(new List<string> { testRoot + Path.DirectorySeparatorChar });
 
@@ -57,7 +57,7 @@ public class FileSystemParserTest : IDisposable
         File.WriteAllText(Path.Combine(ahaDir, "04 Foot Of The Mountain.m4a"), "");
         File.WriteAllText(Path.Combine(ahaDir, "cover.jpg"), "");
 
-        var parser = new FileSystemParser(new Mock<IBanList>().Object);
+        var parser = new FileSystemParser(new Mock<IBanList>().Object, new Mock<IExcludedAlbums>().Object);
         var songSourcesMock = new Mock<ISongSources>();
         songSourcesMock.Setup(x => x.Sources).Returns(new List<string> { testRoot + Path.DirectorySeparatorChar });
 
@@ -74,7 +74,7 @@ public class FileSystemParserTest : IDisposable
         Directory.CreateDirectory(artistDir);
         File.WriteAllText(Path.Combine(artistDir, "track.m4a"), "");
 
-        var parser = new FileSystemParser(new Mock<IBanList>().Object);
+        var parser = new FileSystemParser(new Mock<IBanList>().Object, new Mock<IExcludedAlbums>().Object);
         var songSourcesMock = new Mock<ISongSources>();
         songSourcesMock.Setup(x => x.Sources).Returns(new List<string> { testRoot + Path.DirectorySeparatorChar });
 
@@ -97,7 +97,7 @@ public class FileSystemParserTest : IDisposable
         File.WriteAllText(Path.Combine(matchDir, "livin.mp3"), "");
         File.WriteAllText(Path.Combine(otherDir, "enter.mp3"), "");
 
-        var parser = new FileSystemParser(new Mock<IBanList>().Object);
+        var parser = new FileSystemParser(new Mock<IBanList>().Object, new Mock<IExcludedAlbums>().Object);
         var songSourcesMock = new Mock<ISongSources>();
         songSourcesMock.Setup(x => x.Sources).Returns(new List<string> { testRoot + Path.DirectorySeparatorChar });
 
@@ -117,7 +117,7 @@ public class FileSystemParserTest : IDisposable
         Directory.CreateDirectory(artistDir);
         File.WriteAllText(Path.Combine(artistDir, "song.mp3"), "");
 
-        var parser = new FileSystemParser(new Mock<IBanList>().Object);
+        var parser = new FileSystemParser(new Mock<IBanList>().Object, new Mock<IExcludedAlbums>().Object);
         var songSourcesMock = new Mock<ISongSources>();
         songSourcesMock.Setup(x => x.Sources).Returns(new List<string> { testRoot + Path.DirectorySeparatorChar });
 
@@ -132,7 +132,7 @@ public class FileSystemParserTest : IDisposable
     public void ParseFileSystem_WithInvalidDirectory_ReturnsEmpty()
     {
         // Arrange
-        var parser = new FileSystemParser(new Mock<IBanList>().Object);
+        var parser = new FileSystemParser(new Mock<IBanList>().Object, new Mock<IExcludedAlbums>().Object);
         var songSourcesMock = new Mock<ISongSources>();
         songSourcesMock.Setup(x => x.Sources).Returns(new List<string> { "Z:\\" });
 
@@ -148,7 +148,7 @@ public class FileSystemParserTest : IDisposable
     public void ParseFileSystem_WithEmptySources_ReturnsEmpty()
     {
         // Arrange
-        var parser = new FileSystemParser(new Mock<IBanList>().Object);
+        var parser = new FileSystemParser(new Mock<IBanList>().Object, new Mock<IExcludedAlbums>().Object);
         var songSourcesMock = new Mock<ISongSources>();
         songSourcesMock.Setup(x => x.Sources).Returns(new List<string>());
 
@@ -167,7 +167,7 @@ public class FileSystemParserTest : IDisposable
         Directory.CreateDirectory(artistDir);
         File.WriteAllText(Path.Combine(artistDir, "song.mp3"), "");
 
-        var parser = new FileSystemParser(new Mock<IBanList>().Object);
+        var parser = new FileSystemParser(new Mock<IBanList>().Object, new Mock<IExcludedAlbums>().Object);
         var sourceWithSeparator = testRoot + Path.DirectorySeparatorChar;
         var songSourcesMock = new Mock<ISongSources>();
         songSourcesMock.Setup(x => x.Sources).Returns(new List<string> { sourceWithSeparator });
@@ -180,6 +180,32 @@ public class FileSystemParserTest : IDisposable
         Assert.Equal("Artist" + Path.DirectorySeparatorChar + "song.mp3", result[0].ShortenedPath);
     }
 
+    [Theory]
+    [InlineData("*")]
+    [InlineData("song")]
+    [InlineData("*@Artist")]
+    public void ParseFileSystem_LeavesOutExcludedAlbums(string pattern)
+    {
+        var excludedDir = Path.Combine(testRoot, "Artist", "Excluded");
+        var keptDir = Path.Combine(testRoot, "Artist", "Kept");
+        Directory.CreateDirectory(excludedDir);
+        Directory.CreateDirectory(keptDir);
+        var excludedSong = Path.Combine(excludedDir, "song.mp3");
+        var keptSong = Path.Combine(keptDir, "song.mp3");
+        File.WriteAllText(excludedSong, "");
+        File.WriteAllText(keptSong, "");
+
+        var excludedAlbumsMock = new Mock<IExcludedAlbums>();
+        excludedAlbumsMock.Setup(x => x.IsExcluded(excludedSong)).Returns(true);
+        var parser = new FileSystemParser(new Mock<IBanList>().Object, excludedAlbumsMock.Object);
+        var songSourcesMock = new Mock<ISongSources>();
+        songSourcesMock.Setup(x => x.Sources).Returns(new List<string> { testRoot + Path.DirectorySeparatorChar });
+
+        var result = parser.ParseFileSystem(songSourcesMock.Object, pattern);
+
+        Assert.Equal(keptSong, Assert.Single(result).FullPath);
+    }
+
     [Fact]
     public void ParseFileSystem_IgnoresNonMusicExtensions()
     {
@@ -190,7 +216,7 @@ public class FileSystemParserTest : IDisposable
         File.WriteAllText(Path.Combine(artistDir, "cover.jpg"), "");
         File.WriteAllText(Path.Combine(artistDir, "song.wav"), "");
 
-        var parser = new FileSystemParser(new Mock<IBanList>().Object);
+        var parser = new FileSystemParser(new Mock<IBanList>().Object, new Mock<IExcludedAlbums>().Object);
         var songSourcesMock = new Mock<ISongSources>();
         songSourcesMock.Setup(x => x.Sources).Returns(new List<string> { testRoot + Path.DirectorySeparatorChar });
 

@@ -24,7 +24,8 @@ public class JukeboxEngineTest
             (display ?? new Mock<IDisplay>()).Object,
             (console ?? new Mock<IConsoleEngine>()).Object,
             (favourites ?? new Mock<IFavourites>()).Object,
-            (banList ?? new Mock<IBanList>()).Object);
+            (banList ?? new Mock<IBanList>()).Object,
+            new Mock<IExcludedAlbums>().Object);
     }
 
     [Fact]
@@ -380,7 +381,8 @@ public class JukeboxEngineNextPatternTest
             (display ?? new Mock<IDisplay>()).Object,
             (console ?? new Mock<IConsoleEngine>()).Object,
             (favourites ?? new Mock<IFavourites>()).Object,
-            (banList ?? new Mock<IBanList>()).Object);
+            (banList ?? new Mock<IBanList>()).Object,
+            new Mock<IExcludedAlbums>().Object);
     }
 
     [Fact]
@@ -588,6 +590,7 @@ public class JukeboxEngineFavouritesTest
             (console ?? new Mock<IConsoleEngine>()).Object,
             (favourites ?? new Mock<IFavourites>()).Object,
             (banList ?? new Mock<IBanList>()).Object,
+            new Mock<IExcludedAlbums>().Object,
             interSongDelay: interSongDelay);
     }
 
@@ -740,7 +743,7 @@ public class JukeboxEngineFavouritesTest
         var engine = CreateEngine(display: displayMock, console: ConsoleTyping(":f"), favourites: favouritesMock, banList: banListMock);
         engine.Start();
 
-        displayMock.Verify(x => x.WriteError("No playable favourites (the rest are banned)"), Times.Once);
+        displayMock.Verify(x => x.WriteError("No playable favourites (the rest are banned or excluded)"), Times.Once);
     }
 
     [Fact]

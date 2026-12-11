@@ -105,7 +105,7 @@ public class DisplayTest
         // Arrange
         var consoleEngineMock = new Mock<IConsoleEngine>();
         consoleEngineMock.Setup(x => x.ReadAKey())
-            .Returns(new ConsoleKeyInfo('x', ConsoleKey.X, false, false, false));
+            .Returns(new ConsoleKeyInfo('q', ConsoleKey.Q, false, false, false));
         var displayEngine = new Display(consoleEngineMock.Object);
 
         // Act
@@ -113,6 +113,20 @@ public class DisplayTest
 
         // Assert
         Assert.Equal(SongResponse.Cancel, result);
+    }
+
+    [Fact]
+    public void IsThisTheRightSong_WhenXPressed_ReturnsExcludeAlbum()
+    {
+        var consoleEngineMock = new Mock<IConsoleEngine>();
+        consoleEngineMock.Setup(x => x.ReadAKey())
+            .Returns(new ConsoleKeyInfo('x', ConsoleKey.X, false, false, false));
+        var displayEngine = new Display(consoleEngineMock.Object);
+
+        var result = displayEngine.IsThisTheRightSong("test song");
+
+        Assert.Equal(SongResponse.ExcludeAlbum, result);
+        consoleEngineMock.Verify(x => x.WriteALine("Play y/n/b/x? "), Times.Once);
     }
 
     [Fact]
