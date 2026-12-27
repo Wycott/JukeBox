@@ -3,7 +3,7 @@ using JukeboxInterfaces;
 
 namespace JukeboxDomain;
 
-public class SongSources(IDisplay display, List<string> sources, IExcludedAlbums excludedAlbums) : ISongSources
+public class SongSources(IDisplay display, List<string> sources, IExcludedAlbums excludedAlbums, IBanList banList) : ISongSources
 {
     private bool songCountsDisplayed;
 
@@ -14,8 +14,9 @@ public class SongSources(IDisplay display, List<string> sources, IExcludedAlbums
 
     public IReadOnlyList<string> Sources { get; } = sources;
 
-    public int AvailableSongCount => songsBySource.Value
-        .Sum(source => source.Songs.Count(song => !excludedAlbums.IsExcluded(song)));
+    public int AvailableSongCount => NotExcludedSongs().Count(song => !banList.IsBanned(song));
+
+    public int BannedSongCount => NotExcludedSongs().Count(banList.IsBanned);
 
     public void DisplaySongCounts()
     {
@@ -30,6 +31,13 @@ public class SongSources(IDisplay display, List<string> sources, IExcludedAlbums
         {
             display.WriteYellowText($"{source}: {songs.Count} songs");
         }
+    }
+
+    private IEnumerable<string> NotExcludedSongs()
+    {
+        return songsBySource.Value
+            .SelectMany(source => source.Songs)
+            .Where(song => !excludedAlbums.IsExcluded(song));
     }
 
     private sealed record SourceSongs(string Source, List<string> Songs);

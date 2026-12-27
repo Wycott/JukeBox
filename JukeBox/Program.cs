@@ -48,7 +48,7 @@ internal static class Program
                 sp.GetRequiredService<IExcludedAlbums>(),
                 favouritesPageSize,
                 interSongDelay))
-            .AddSingleton<ISongSources>(sp => new SongSources(sp.GetRequiredService<IDisplay>(), songSourcePaths, sp.GetRequiredService<IExcludedAlbums>()))
+            .AddSingleton<ISongSources>(sp => new SongSources(sp.GetRequiredService<IDisplay>(), songSourcePaths, sp.GetRequiredService<IExcludedAlbums>(), sp.GetRequiredService<IBanList>()))
             .AddSingleton<ISongList, SongList>()
             .AddSingleton<ISongPlayer>(sp => new SongPlayer(sp.GetRequiredService<IDisplay>(), leadIn))
             .BuildServiceProvider();
