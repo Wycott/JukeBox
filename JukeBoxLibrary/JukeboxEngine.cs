@@ -31,6 +31,11 @@ public class JukeboxEngine(
     private bool inFavouritesMode;
     private bool stopped;
 
+    // When on, commands can be typed without the ':' prefix (":p" or "p" toggles it).
+    private bool terseCommands;
+
+    private const string CommandLetters = "qlfrtbexsnp?";
+
     // Bumped on every play attempt, so a pause before an automatic play can tell
     // whether the user started something else while it was waiting.
     private int playGeneration;
@@ -213,7 +218,7 @@ public class JukeboxEngine(
         if (addedNewSong && Favourites.Count > Favourites.MaxFavourites)
         {
             DisplayEngine.WriteError(
-                $"Favourites is over its limit ({Favourites.Count} of {Favourites.MaxFavourites}) - use :t to trim");
+                $"Favourites is over its limit ({Favourites.Count} of {Favourites.MaxFavourites}) - use {CommandPrefix}t to trim");
         }
     }
 
@@ -336,8 +341,11 @@ public class JukeboxEngine(
         selectedPattern = string.Empty;
         selectedSong = string.Empty;
 
-        switch (input?.ToLowerInvariant())
+        switch (AsCommand(input))
         {
+            case ":p":
+                ToggleTerseCommands();
+                return JukeboxStateType.RequestSong;
             case ":q":
                 return JukeboxStateType.Exit;
             case ":?":
@@ -383,6 +391,31 @@ public class JukeboxEngine(
         selectedPattern = input;
 
         return JukeboxStateType.FindSong;
+    }
+
+    // Lower-cases the input and, with terse commands on, turns a lone command letter into its
+    // ':' form. Anything else is left alone, so it is searched for as a pattern.
+    private string? AsCommand(string? input)
+    {
+        var command = input?.Trim().ToLowerInvariant();
+
+        if (terseCommands && command?.Length == 1 && CommandLetters.Contains(command[0]))
+        {
+            return ":" + command;
+        }
+
+        return command;
+    }
+
+    private string CommandPrefix => terseCommands ? string.Empty : ":";
+
+    private void ToggleTerseCommands()
+    {
+        terseCommands = !terseCommands;
+
+        DisplayEngine.WriteYellowText(terseCommands
+            ? "Terse commands on: type commands without the ':' (p to turn off)"
+            : "Terse commands off: commands need the ':' again");
     }
 
     private JukeboxStateType FindRandomSong()
@@ -643,23 +676,30 @@ public class JukeboxEngine(
 
     private void ShowHelp()
     {
+        // Commands are shown as they must be typed; without the ':' the descriptions stay aligned.
+        var c = CommandPrefix;
+        var pad = terseCommands ? " " : string.Empty;
+
         ConsoleEngine.WriteALine();
         ConsoleEngine.WriteALine("Patterns:");
         ConsoleEngine.WriteALine("  yell sub        - might match 'Yellow Submarine' (words become wildcards)");
         ConsoleEngine.WriteALine("  *@doors         - might match anything by 'The Doors' (artist search)");
         ConsoleEngine.WriteALine();
         ConsoleEngine.WriteALine("Commands:");
-        ConsoleEngine.WriteALine("  :n  - Next (repeat last search, random song or next favourite)");
-        ConsoleEngine.WriteALine("  :s  - Select a random song (y to play, n for another)");
-        ConsoleEngine.WriteALine("  :f  - Play a random favourite");
-        ConsoleEngine.WriteALine("  :r  - Remove current song from favourites");
-        ConsoleEngine.WriteALine("  :t  - Trim favourites (removes those with the fewest plays)");
-        ConsoleEngine.WriteALine("  :b  - Ban current song (exclude from future suggestions)");
-        ConsoleEngine.WriteALine("  :e  - Show banned songs");
-        ConsoleEngine.WriteALine("  :x  - Exclude current song's album (takes effect after a restart)");
-        ConsoleEngine.WriteALine("  :l  - List favourites");
-        ConsoleEngine.WriteALine("  :?  - Show this help");
-        ConsoleEngine.WriteALine("  :q  - Quit");
+        ConsoleEngine.WriteALine($"  {c}n{pad}  - Next (repeat last search, random song or next favourite)");
+        ConsoleEngine.WriteALine($"  {c}s{pad}  - Select a random song (y to play, n for another)");
+        ConsoleEngine.WriteALine($"  {c}f{pad}  - Play a random favourite");
+        ConsoleEngine.WriteALine($"  {c}r{pad}  - Remove current song from favourites");
+        ConsoleEngine.WriteALine($"  {c}t{pad}  - Trim favourites (removes those with the fewest plays)");
+        ConsoleEngine.WriteALine($"  {c}b{pad}  - Ban current song (exclude from future suggestions)");
+        ConsoleEngine.WriteALine($"  {c}e{pad}  - Show banned songs");
+        ConsoleEngine.WriteALine($"  {c}x{pad}  - Exclude current song's album (takes effect after a restart)");
+        ConsoleEngine.WriteALine($"  {c}l{pad}  - List favourites");
+        ConsoleEngine.WriteALine(terseCommands
+            ? $"  {c}p{pad}  - Turn terse commands off (commands need the ':' again)"
+            : $"  {c}p{pad}  - Turn terse commands on (type commands without the ':')");
+        ConsoleEngine.WriteALine($"  {c}?{pad}  - Show this help");
+        ConsoleEngine.WriteALine($"  {c}q{pad}  - Quit");
         ConsoleEngine.WriteALine();
     }
 }
