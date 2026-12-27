@@ -16,25 +16,25 @@ JukeBox is a .NET console jukebox application that scans configured file-system 
 
 | Language | Count |
 |----------|-------|
-| C# | 40 |
+| C# | 47 |
 
 ## Unit Tests
 
 | Metric | Value |
 |--------|-------|
-| Total tests | 131 |
+| Total tests | 170 |
 | Framework | xUnit |
 
 ## Development History
 
 | Metric | Value |
 |--------|-------|
-| Total commits | 163 |
+| Total commits | 180 |
 | First commit | Tuesday, 28 June 2022 |
-| Last commit | Saturday, 21 November 2026 |
-| Days | 1607 |
-| Weeks | 229 |
-| Months | 53 |
+| Last commit | Sunday, 27 December 2026 |
+| Days | 1642 |
+| Weeks | 234 |
+| Months | 54 |
 | Years | 4 |
 
 ## Commits by Year
@@ -45,7 +45,7 @@ JukeBox is a .NET console jukebox application that scans configured file-system 
 | 2023 | 12 |
 | 2024 | 12 |
 | 2025 | 8 |
-| 2026 | 81 |
+| 2026 | 98 |
 
 ```mermaid
 pie title Commits by Year
@@ -53,5 +53,5 @@ pie title Commits by Year
     "2023" : 12
     "2024" : 12
     "2025" : 8
-    "2026" : 81
+    "2026" : 98
 ```
