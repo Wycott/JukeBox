@@ -605,7 +605,7 @@ public class JukeboxEngine(
         var songCount = SongSources.AvailableSongCount;
         var songs = songCount == 1 ? "song" : "songs";
 
-        DisplayEngine.WriteYellowText($"Available: {songCount} {songs}");
+        DisplayEngine.WriteYellowText($"Available: {songCount} {songs}, {SongSources.BannedSongCount} banned");
     }
 
     private void ListBannedSongs()

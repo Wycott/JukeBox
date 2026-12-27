@@ -57,12 +57,13 @@ public class JukeboxEngineExcludeAlbumTest
     }
 
     [Theory]
-    [InlineData(0, "Available: 0 songs")]
-    [InlineData(1, "Available: 1 song")]
-    [InlineData(4252, "Available: 4252 songs")]
-    public void Start_ShowsAvailableCount(int songs, string expected)
+    [InlineData(0, 0, "Available: 0 songs, 0 banned")]
+    [InlineData(1, 1, "Available: 1 song, 1 banned")]
+    [InlineData(4252, 37, "Available: 4252 songs, 37 banned")]
+    public void Start_ShowsAvailableAndBannedCounts(int songs, int banned, string expected)
     {
         songSources.Setup(x => x.AvailableSongCount).Returns(songs);
+        songSources.Setup(x => x.BannedSongCount).Returns(banned);
 
         Run();
 
