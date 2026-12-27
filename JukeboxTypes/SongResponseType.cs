@@ -1,6 +1,6 @@
 namespace JukeboxTypes;
 
-public enum SongResponse
+public enum SongResponseType
 {
     Yes,
     No,

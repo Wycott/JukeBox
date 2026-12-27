@@ -80,7 +80,7 @@ public class DisplayTest
         var result = displayEngine.IsThisTheRightSong("test song");
 
         // Assert
-        Assert.Equal(SongResponse.Yes, result);
+        Assert.Equal(SongResponseType.Yes, result);
     }
 
     [Fact]
@@ -96,7 +96,7 @@ public class DisplayTest
         var result = displayEngine.IsThisTheRightSong("test song");
 
         // Assert
-        Assert.Equal(SongResponse.No, result);
+        Assert.Equal(SongResponseType.No, result);
     }
 
     [Fact]
@@ -112,7 +112,7 @@ public class DisplayTest
         var result = displayEngine.IsThisTheRightSong("test song");
 
         // Assert
-        Assert.Equal(SongResponse.Cancel, result);
+        Assert.Equal(SongResponseType.Cancel, result);
     }
 
     [Fact]
@@ -125,7 +125,7 @@ public class DisplayTest
 
         var result = displayEngine.IsThisTheRightSong("test song");
 
-        Assert.Equal(SongResponse.ExcludeAlbum, result);
+        Assert.Equal(SongResponseType.ExcludeAlbum, result);
         consoleEngineMock.Verify(x => x.WriteALine("Play y/n/b/x? "), Times.Once);
     }
 

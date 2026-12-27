@@ -8,7 +8,7 @@ public interface IDisplay
 
     void WriteYellowText(string data);
 
-    SongResponse IsThisTheRightSong(string candidate);
+    SongResponseType IsThisTheRightSong(string candidate);
 
     void WriteError(string errorMessage);
 }

@@ -35,7 +35,7 @@ public class Display(IConsoleEngine consoleEngine) : IDisplay
         WriteColourText(data, ConsoleColor.DarkYellow);
     }
 
-    public SongResponse IsThisTheRightSong(string candidate)
+    public SongResponseType IsThisTheRightSong(string candidate)
     {
         Write("Found: ");
         WriteYellowText(candidate);
@@ -48,15 +48,15 @@ public class Display(IConsoleEngine consoleEngine) : IDisplay
         return InterpretResponse(consoleInput.Key);
     }
 
-    private static SongResponse InterpretResponse(ConsoleKey key)
+    private static SongResponseType InterpretResponse(ConsoleKey key)
     {
         return key switch
         {
-            ConsoleKey.Y => SongResponse.Yes,
-            ConsoleKey.N => SongResponse.No,
-            ConsoleKey.B => SongResponse.Ban,
-            ConsoleKey.X => SongResponse.ExcludeAlbum,
-            _ => SongResponse.Cancel
+            ConsoleKey.Y => SongResponseType.Yes,
+            ConsoleKey.N => SongResponseType.No,
+            ConsoleKey.B => SongResponseType.Ban,
+            ConsoleKey.X => SongResponseType.ExcludeAlbum,
+            _ => SongResponseType.Cancel
         };
     }
 

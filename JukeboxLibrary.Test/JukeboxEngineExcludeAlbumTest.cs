@@ -107,8 +107,8 @@ public class JukeboxEngineExcludeAlbumTest
     public void X_AtPlayPrompt_ExcludesAlbumAndOffersNextSong()
     {
         songList.Setup(x => x.SongCollection).Returns([SongAt(ExcludedSong), SongAt(GoodSong)]);
-        display.Setup(x => x.IsThisTheRightSong(ExcludedSong)).Returns(SongResponse.ExcludeAlbum);
-        display.Setup(x => x.IsThisTheRightSong(GoodSong)).Returns(SongResponse.Yes);
+        display.Setup(x => x.IsThisTheRightSong(ExcludedSong)).Returns(SongResponseType.ExcludeAlbum);
+        display.Setup(x => x.IsThisTheRightSong(GoodSong)).Returns(SongResponseType.Yes);
 
         Run("pattern");
 
