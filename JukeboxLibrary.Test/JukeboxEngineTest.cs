@@ -58,7 +58,7 @@ public class JukeboxEngineTest
 
         var callCount = 0;
         consoleMock.Setup(x => x.ReadLine()).Returns(() => callCount++ == 0 ? "test" : ":q");
-        displayMock.Setup(x => x.IsThisTheRightSong(It.IsAny<string>())).Returns(SongResponse.Yes);
+        displayMock.Setup(x => x.IsThisTheRightSong(It.IsAny<string>())).Returns(SongResponseType.Yes);
 
         var engine = CreateEngine(songSourcesMock, songListMock, songPlayerMock, displayMock, consoleMock, favouritesMock);
         engine.Start();
@@ -90,7 +90,7 @@ public class JukeboxEngineTest
             1 => ":r",
             _ => ":q"
         });
-        displayMock.Setup(x => x.IsThisTheRightSong(It.IsAny<string>())).Returns(SongResponse.Yes);
+        displayMock.Setup(x => x.IsThisTheRightSong(It.IsAny<string>())).Returns(SongResponseType.Yes);
 
         var engine = CreateEngine(songList: songListMock, songPlayer: songPlayerMock, display: displayMock, console: consoleMock, favourites: favouritesMock);
         engine.Start();
@@ -230,7 +230,7 @@ public class JukeboxEngineTest
 
         var callCount = 0;
         consoleMock.Setup(x => x.ReadLine()).Returns(() => callCount++ == 0 ? "test" : ":q");
-        displayMock.Setup(x => x.IsThisTheRightSong(It.IsAny<string>())).Returns(SongResponse.Cancel);
+        displayMock.Setup(x => x.IsThisTheRightSong(It.IsAny<string>())).Returns(SongResponseType.Cancel);
 
         var engine = CreateEngine(songList: songListMock, display: displayMock, console: consoleMock);
         engine.Start();
@@ -258,7 +258,7 @@ public class JukeboxEngineTest
         consoleMock.Setup(x => x.ReadLine()).Returns(() => callCount++ == 0 ? "test" : ":q");
 
         var songCallCount = 0;
-        displayMock.Setup(x => x.IsThisTheRightSong(It.IsAny<string>())).Returns(() => songCallCount++ == 0 ? SongResponse.No : SongResponse.Yes);
+        displayMock.Setup(x => x.IsThisTheRightSong(It.IsAny<string>())).Returns(() => songCallCount++ == 0 ? SongResponseType.No : SongResponseType.Yes);
 
         var engine = CreateEngine(songPlayer: songPlayerMock, songList: songListMock, display: displayMock, console: consoleMock);
         engine.Start();
@@ -339,7 +339,7 @@ public class JukeboxEngineTest
 
         var callCount = 0;
         consoleMock.Setup(x => x.ReadLine()).Returns(() => callCount++ == 0 ? "test" : ":q");
-        displayMock.Setup(x => x.IsThisTheRightSong(It.IsAny<string>())).Returns(SongResponse.No);
+        displayMock.Setup(x => x.IsThisTheRightSong(It.IsAny<string>())).Returns(SongResponseType.No);
 
         var engine = CreateEngine(songList: songListMock, display: displayMock, console: consoleMock);
         engine.Start();
@@ -405,8 +405,8 @@ public class JukeboxEngineNextPatternTest
 
         // "n" to the first random song, "y" to the next.
         displayMock.SetupSequence(x => x.IsThisTheRightSong(It.IsAny<string>()))
-            .Returns(SongResponse.No)
-            .Returns(SongResponse.Yes);
+            .Returns(SongResponseType.No)
+            .Returns(SongResponseType.Yes);
 
         var callCount = 0;
         consoleMock.Setup(x => x.ReadLine()).Returns(() => callCount++ == 0 ? ":s" : ":q");
@@ -452,7 +452,7 @@ public class JukeboxEngineNextPatternTest
         song.Setup(x => x.FullPath).Returns("song.mp3");
         song.Setup(x => x.ShortenedPath).Returns("song");
         songListMock.Setup(x => x.SongCollection).Returns(new List<ISong> { song.Object });
-        displayMock.Setup(x => x.IsThisTheRightSong(It.IsAny<string>())).Returns(SongResponse.Yes);
+        displayMock.Setup(x => x.IsThisTheRightSong(It.IsAny<string>())).Returns(SongResponseType.Yes);
 
         var callCount = 0;
         consoleMock.Setup(x => x.ReadLine()).Returns(() => callCount++ switch
@@ -482,7 +482,7 @@ public class JukeboxEngineNextPatternTest
         song.Setup(x => x.FullPath).Returns("song.mp3");
         song.Setup(x => x.ShortenedPath).Returns("song");
         songListMock.Setup(x => x.SongCollection).Returns(new List<ISong> { song.Object });
-        displayMock.Setup(x => x.IsThisTheRightSong(It.IsAny<string>())).Returns(SongResponse.Yes);
+        displayMock.Setup(x => x.IsThisTheRightSong(It.IsAny<string>())).Returns(SongResponseType.Yes);
 
         var callCount = 0;
         consoleMock.Setup(x => x.ReadLine()).Returns(() => callCount++ switch
@@ -513,7 +513,7 @@ public class JukeboxEngineNextPatternTest
         songMock.Setup(x => x.FullPath).Returns("love_song.mp3");
         songMock.Setup(x => x.ShortenedPath).Returns("love_song");
         songListMock.Setup(x => x.SongCollection).Returns(new List<ISong> { songMock.Object });
-        displayMock.Setup(x => x.IsThisTheRightSong(It.IsAny<string>())).Returns(SongResponse.Yes);
+        displayMock.Setup(x => x.IsThisTheRightSong(It.IsAny<string>())).Returns(SongResponseType.Yes);
 
         var callCount = 0;
         consoleMock.Setup(x => x.ReadLine()).Returns(() => callCount++ switch
@@ -1109,7 +1109,7 @@ public class JukeboxEngineFavouritesTest
     public void Start_WhenNewSongTakesFavouritesOverLimit_AddsItAndWarns()
     {
         var displayMock = new Mock<IDisplay>();
-        displayMock.Setup(x => x.IsThisTheRightSong(It.IsAny<string>())).Returns(SongResponse.Yes);
+        displayMock.Setup(x => x.IsThisTheRightSong(It.IsAny<string>())).Returns(SongResponseType.Yes);
         var favouritesMock = FavouritesGrowingFrom(startCount: 100, maxFavourites: 100);
 
         var engine = CreateEngine(songList: SongListWith("new.mp3"), display: displayMock, console: ConsoleTyping("new"), favourites: favouritesMock);
@@ -1123,7 +1123,7 @@ public class JukeboxEngineFavouritesTest
     public void Start_WhenNewSongStaysWithinLimit_DoesNotWarn()
     {
         var displayMock = new Mock<IDisplay>();
-        displayMock.Setup(x => x.IsThisTheRightSong(It.IsAny<string>())).Returns(SongResponse.Yes);
+        displayMock.Setup(x => x.IsThisTheRightSong(It.IsAny<string>())).Returns(SongResponseType.Yes);
         var favouritesMock = FavouritesGrowingFrom(startCount: 99, maxFavourites: 100);
 
         var engine = CreateEngine(songList: SongListWith("new.mp3"), display: displayMock, console: ConsoleTyping("new"), favourites: favouritesMock);
@@ -1136,7 +1136,7 @@ public class JukeboxEngineFavouritesTest
     public void Start_WhenReplayingFavouriteWhileOverLimit_DoesNotWarn()
     {
         var displayMock = new Mock<IDisplay>();
-        displayMock.Setup(x => x.IsThisTheRightSong(It.IsAny<string>())).Returns(SongResponse.Yes);
+        displayMock.Setup(x => x.IsThisTheRightSong(It.IsAny<string>())).Returns(SongResponseType.Yes);
         var favouritesMock = new Mock<IFavourites>();
         favouritesMock.Setup(x => x.Count).Returns(150);  // already over, and a replay doesn't grow it
         favouritesMock.Setup(x => x.MaxFavourites).Returns(100);

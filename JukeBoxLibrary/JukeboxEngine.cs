@@ -266,13 +266,13 @@ public class JukeboxEngine(
 
             var response = DisplayEngine.IsThisTheRightSong(song.ShortenedPath);
 
-            if (response == SongResponse.Cancel)
+            if (response == SongResponseType.Cancel)
             {
                 userCancelled = true;
                 break;
             }
 
-            if (response == SongResponse.Ban)
+            if (response == SongResponseType.Ban)
             {
                 BanList.Ban(song.FullPath);
              
@@ -283,14 +283,14 @@ public class JukeboxEngine(
                 continue;
             }
 
-            if (response == SongResponse.ExcludeAlbum)
+            if (response == SongResponseType.ExcludeAlbum)
             {
                 ExcludeAlbumOf(song.FullPath);
 
                 continue;
             }
 
-            if (response != SongResponse.Yes)
+            if (response != SongResponseType.Yes)
             {
                 continue;
             }

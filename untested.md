@@ -38,4 +38,4 @@
 | 1 | `JukeBox/Program.cs` | JukeBox | Entry point — excluded per convention |
 | 2 | `JukeboxInterfaces/*.cs` | JukeboxInterfaces | Interfaces — referenced via mocks in tests |
 | 3 | `JukeboxTypes/JukeboxStateType.cs` | JukeboxTypes | Enum — used indirectly by engine tests |
-| 4 | `JukeboxInterfaces/SongResponse.cs` | JukeboxInterfaces | Enum — referenced directly in tests |
+| 4 | `JukeboxTypes/SongResponseType.cs` | JukeboxTypes | Enum — referenced directly in tests |
